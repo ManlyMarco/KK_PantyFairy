@@ -784,10 +784,7 @@ namespace KK_PantyFairy
             else
             {
                 var saveData = Game.saveData;
-                var classNumber = saveData.player.schoolClass;
-                var freeSlot = saveData.GetFreeClassSlots(classNumber).FirstOrDefault() ??
-                               saveData.GetFreeClassSlots(classNumber + 1).FirstOrDefault() ??
-                               saveData.GetFreeClassSlots(classNumber - 1).FirstOrDefault();
+                var freeSlot = FindFreeClassSlot(saveData);
                 if (freeSlot == null)
                 {
                     list.Add(Program.Transfer.Text(EventApi.Narrator, "(You need a free guest room in any of the lodgings to continue. Free one up in the Booking menu in your room.)"));
@@ -874,6 +871,18 @@ namespace KK_PantyFairy
                     if (progress)
                         Game.saveData.player.koikatsuPoint += 50;
                 }));
+        }
+
+        /// <summary>
+        /// Find a free seat in any of the classes. Classes closest to the player's class are used first.
+        /// </summary>
+        private static SaveData.Heroine FindFreeClassSlot(SaveData.WorldData saveData)
+        {
+            var playerClass = saveData.player.schoolClass;
+            return Game.ClassRoomNameIndexPair.Values
+                .OrderBy(classNumber => Mathf.Abs(classNumber - playerClass))
+                .SelectMany(classNumber => saveData.GetFreeClassSlots(classNumber))
+                .FirstOrDefault();
         }
 
         private static SaveData.Heroine LoadFairyCard()

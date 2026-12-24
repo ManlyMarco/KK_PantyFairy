@@ -763,10 +763,7 @@ namespace KK_PantyFairy
             else
             {
                 var saveData = Game.Instance.saveData;
-                var classNumber = saveData.player.schoolClass;
-                var freeSlot = saveData.GetFreeClassSlots(classNumber).FirstOrDefault() ??
-                               saveData.GetFreeClassSlots(classNumber + 1).FirstOrDefault() ??
-                               saveData.GetFreeClassSlots(classNumber - 1).FirstOrDefault();
+                var freeSlot = FindFreeClassSlot(saveData);
                 if (freeSlot == null)
                 {
                     list.Add(Program.Transfer.Text(EventUtils.HeroineName, "(You need to free up one seat in any of the classes to continue)"));
@@ -844,6 +841,18 @@ namespace KK_PantyFairy
             });
 
             PantyFairyPlugin.Instance.StartCoroutine(eventCo);
+        }
+
+        /// <summary>
+        /// Find a free seat in any of the classes. Classes closest to the player's class are used first.
+        /// </summary>
+        private static SaveData.Heroine FindFreeClassSlot(SaveData saveData)
+        {
+            var playerClass = saveData.player.schoolClass;
+            return Game.ClassRoomNameIndexPair.Values
+                .OrderBy(classNumber => Mathf.Abs(classNumber - playerClass))
+                .SelectMany(classNumber => saveData.GetFreeClassSlots(classNumber))
+                .FirstOrDefault();
         }
 
         private static SaveData.Heroine LoadFairyCard()
